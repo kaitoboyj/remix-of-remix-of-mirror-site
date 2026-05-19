@@ -30,11 +30,11 @@ function RotatingShape() {
 }
 
 function StarField() {
-  const count = 3000;
+  const count = 5000;
   const positions = useMemo(() => {
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const radius = 15 + Math.random() * 30;
+      const radius = 20 + Math.random() * 50;
       const theta = 2 * Math.PI * Math.random();
       const phi = Math.acos(2 * Math.random() - 1);
       
@@ -49,8 +49,8 @@ function StarField() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    pointsRef.current.rotation.y = t * 0.02;
-    pointsRef.current.rotation.x = t * 0.01;
+    pointsRef.current.rotation.y = t * 0.01;
+    pointsRef.current.rotation.x = t * 0.005;
   });
 
   return (
@@ -66,27 +66,32 @@ function StarField() {
       <PointMaterial
         transparent
         color="#ffffff"
-        size={0.05}
+        size={0.08}
         sizeAttenuation={true}
         depthWrite={false}
-        opacity={0.4}
+        opacity={0.6}
+        blending={THREE.AdditiveBlending}
       />
     </points>
   );
 }
 
 function Galaxy() {
-  const count = 2000;
+  const count = 6000;
   const positions = useMemo(() => {
     const pos = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const colorInside = new THREE.Color("#D946EF");
+    const colorOutside = new THREE.Color("#9b87f5");
+
     for (let i = 0; i < count; i++) {
-      const branchAngle = (i % 3) * ((2 * Math.PI) / 3);
-      const distance = Math.random() * 10;
-      const spinAngle = distance * 0.5;
+      const branchAngle = (i % 4) * ((2 * Math.PI) / 4);
+      const distance = Math.random() * 15;
+      const spinAngle = distance * 0.8;
       
-      const x = Math.cos(branchAngle + spinAngle) * distance + (Math.random() - 0.5) * 2;
+      const x = Math.cos(branchAngle + spinAngle) * distance + (Math.random() - 0.5) * 3;
       const y = (Math.random() - 0.5) * 2;
-      const z = Math.sin(branchAngle + spinAngle) * distance + (Math.random() - 0.5) * 2;
+      const z = Math.sin(branchAngle + spinAngle) * distance + (Math.random() - 0.5) * 3;
       
       pos[i * 3] = x;
       pos[i * 3 + 1] = y;
@@ -99,7 +104,10 @@ function Galaxy() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    pointsRef.current.rotation.y = t * 0.05;
+    pointsRef.current.rotation.y = t * 0.08;
+    // Pulse effect
+    const s = 1 + Math.sin(t * 0.5) * 0.1;
+    pointsRef.current.scale.set(s, s, s);
   });
 
   return (
@@ -114,11 +122,11 @@ function Galaxy() {
       </bufferGeometry>
       <PointMaterial
         transparent
-        color="#9b87f5"
-        size={0.08}
+        color="#D946EF"
+        size={0.12}
         sizeAttenuation={true}
         depthWrite={false}
-        opacity={0.6}
+        opacity={0.8}
         blending={THREE.AdditiveBlending}
       />
     </points>
