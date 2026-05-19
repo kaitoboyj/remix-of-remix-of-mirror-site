@@ -41,9 +41,41 @@ function HomePage() {
   );
 }
 
+function ShootingStarsOverlay() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {[...Array(6)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute h-px w-[100px] bg-gradient-to-r from-transparent via-primary-glow to-transparent"
+          initial={{ 
+            top: `${Math.random() * 100}%`, 
+            left: "-10%", 
+            opacity: 0,
+            rotate: -45,
+            scale: 0
+          }}
+          animate={{ 
+            left: "110%", 
+            opacity: [0, 1, 1, 0],
+            scale: [0, 1, 1, 0.5]
+          }}
+          transition={{ 
+            duration: 1.5 + Math.random() * 2, 
+            repeat: Infinity, 
+            delay: i * 2,
+            ease: "linear"
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function Hero() {
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-radial-hero">
+      <ShootingStarsOverlay />
       <div className="absolute inset-0 grid-noise opacity-20 pointer-events-none" />
       
       <div className="relative mx-auto max-w-7xl px-5 pt-16 pb-24 lg:pt-24 lg:pb-32 w-full">

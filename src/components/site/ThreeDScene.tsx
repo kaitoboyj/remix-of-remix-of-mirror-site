@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, MeshDistortMaterial, OrbitControls, PerspectiveCamera, Sphere, MeshWobbleMaterial, Points, PointMaterial } from "@react-three/drei";
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useState } from "react";
 import * as THREE from "three";
 
 function RotatingShape() {
@@ -133,6 +133,42 @@ function Galaxy() {
   );
 }
 
+function ShootingStar() {
+  const mesh = useRef<THREE.Mesh>(null!);
+  const [active, setActive] = useState(false);
+  const speed = useMemo(() => 0.2 + Math.random() * 0.3, []);
+  
+  useFrame((state) => {
+    if (!active) {
+      if (Math.random() < 0.005) {
+        setActive(true);
+        mesh.current.position.set(
+          (Math.random() - 0.5) * 40,
+          (Math.random() - 0.5) * 40,
+          -20
+        );
+      }
+      return;
+    }
+
+    mesh.current.position.x += speed * 5;
+    mesh.current.position.y -= speed * 5;
+    mesh.current.position.z += speed * 2;
+
+    if (mesh.current.position.x > 30 || mesh.current.position.y < -30) {
+      setActive(false);
+    }
+  });
+
+  return (
+    <mesh ref={mesh} visible={active}>
+      <sphereGeometry args={[0.08, 16, 16]} />
+      <meshBasicMaterial color="#ffffff" transparent opacity={0.8} />
+      <pointLight intensity={2} distance={5} color="#ffffff" />
+    </mesh>
+  );
+}
+
 function FloatingCrystal({ position, speed, color }: { position: [number, number, number], speed: number, color: string }) {
   const mesh = useRef<THREE.Mesh>(null!);
   
@@ -172,6 +208,10 @@ export function ThreeDScene() {
         <RotatingShape />
         <Galaxy />
         <StarField />
+        
+        <ShootingStar />
+        <ShootingStar />
+        <ShootingStar />
         
         {crystals.map((c, i) => (
           <FloatingCrystal key={i} position={c.pos} speed={c.speed} color={c.color} />
